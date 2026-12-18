@@ -1,0 +1,57 @@
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Mage2Expert Helpdesk on Hyvä: status/priority badges and conversation styles
+ * (same colours as the base module's Luma stylesheet).
+ */
+.mage2expert-helpdesk-priority,
+.mage2expert-helpdesk-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.mage2expert-helpdesk-priority-low { background: #e2f2d9; color: #3f6b1f; }
+.mage2expert-helpdesk-priority-medium { background: #fdf0d5; color: #8a6116; }
+.mage2expert-helpdesk-priority-high { background: #fbdfe1; color: #b30000; }
+.mage2expert-helpdesk-status-open,
+.mage2expert-helpdesk-status-reopened { background: #dcedfb; color: #1c6bad; }
+/* customer_replied keeps its underscore: the status value is used as-is in the class name */
+.mage2expert-helpdesk-status-answered,
+.mage2expert-helpdesk-status-customer_replied { background: #fdf0d5; color: #8a6116; }
+.mage2expert-helpdesk-status-closed { background: #e8e8e8; color: #333333; }
+
+.mage2expert-helpdesk-ticket-info {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid #e8e8e8;
+    border-radius: 4px;
+    background: #ffffff;
+}
+.mage2expert-helpdesk-priority-border-low { border-left-color: #79b352; }
+.mage2expert-helpdesk-priority-border-medium { border-left-color: #e0a53a; }
+.mage2expert-helpdesk-priority-border-high { border-left-color: #d13c3c; }
+
+.mage2expert-helpdesk-message {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid #e8e8e8;
+    border-radius: 4px;
+    background: #fafafa;
+}
+.mage2expert-helpdesk-message.is-agent { border-left-color: #1c6bad; background: #f3f8fc; }
+.mage2expert-helpdesk-message.is-customer {
+    border: 1px solid #e8e8e8;
+    border-left: 4px solid #cccccc;
+    background: #ffffff;
+}
+.mage2expert-helpdesk-file { max-width: 100%; font-size: 0.875rem; }
+.mage2expert-helpdesk-file::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    background: #f3f4f6;
+    cursor: pointer;
+}

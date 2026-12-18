@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- On Hyvä store views, templates in this module replace Mage2Expert_Helpdesk's templates -->
+    <type name="Hyva\CompatModuleFallback\Model\CompatModuleRegistry">
+        <arguments>
+            <argument name="compatModules" xsi:type="array">
+                <item name="mage2expert-helpdesk" xsi:type="array">
+                    <item name="original_module" xsi:type="string">Mage2Expert_Helpdesk</item>
+                    <item name="compat_module" xsi:type="string">Mage2Expert_HyvaCompatHelpdesk</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Mage2Expert\Helpdesk\Controller\Tickets\Index">
+        <plugin name="mage2expert_hyva_helpdesk_init_view"
+                type="Mage2Expert\HyvaCompatHelpdesk\Plugin\InitViewBeforeTicketList"/>
+    </type>
+    <type name="Mage2Expert\HyvaCompatHelpdesk\Plugin\InitViewBeforeTicketList">
+        <arguments>
+            <argument name="view" xsi:type="object">Magento\Framework\App\ViewInterface\Proxy</argument>
+        </arguments>
+    </type>
+</config>

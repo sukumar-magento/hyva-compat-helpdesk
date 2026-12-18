@@ -1,0 +1,164 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_Helpdesk::customer/ticket/create.phtml (Open a New Ticket).
+ * The base module's RequireJS widget (order-items.js) is replaced by a small vanilla script.
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Mage2Expert\Helpdesk\Block\Customer\Ticket\CreateForm;
+use Magento\Framework\Escaper;
+
+/**
+ * @var CreateForm $block
+ * @var Escaper $escaper
+ * @var ViewModelRegistry $viewModels
+ * @var HyvaCsp $hyvaCsp
+ */
+
+$orders = $block->getOrders();
+?>
+<div class="mage2expert-helpdesk-create">
+    <a class="mage2expert-helpdesk-back-link mb-6 inline-block underline"
+       href="<?= $escaper->escapeUrl($block->getUrl('helpdesk/tickets/index')) ?>">
+        <span>&laquo; <?= $escaper->escapeHtml(__('Back to My Tickets')) ?></span>
+    </a>
+    <form class="mage2expert-helpdesk-create-form card max-w-2xl"
+          action="<?= $escaper->escapeUrl($block->getUrl('helpdesk/tickets/save')) ?>" method="post"
+          id="mage2expert-helpdesk-create-form" enctype="multipart/form-data">
+        <?= $block->getBlockHtml('formkey') ?>
+        <fieldset class="space-y-4">
+            <legend class="mb-4 text-xl font-semibold"><?= $escaper->escapeHtml(__('Ticket Details')) ?></legend>
+
+            <div class="field field-reserved required">
+                <label class="label" for="mage2expert-helpdesk-subject">
+                    <span><?= $escaper->escapeHtml(__('Subject')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="text" name="subject" id="mage2expert-helpdesk-subject"
+                           class="form-input w-full" maxlength="255" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="mage2expert-helpdesk-priority">
+                    <span><?= $escaper->escapeHtml(__('Priority')) ?></span>
+                </label>
+                <div class="control">
+                    <select name="priority" id="mage2expert-helpdesk-priority" class="form-select w-full">
+                        <?php foreach ($block->getPriorityOptions() as $option): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($option['value']) ?>">
+                                <?= $escaper->escapeHtml($option['label']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <?php if (count($orders)): ?>
+                <div class="field">
+                    <label class="label" for="mage2expert-helpdesk-order">
+                        <span><?= $escaper->escapeHtml(__('Related Order (optional)')) ?></span>
+                    </label>
+                    <div class="control">
+                        <select name="order_id" id="mage2expert-helpdesk-order" class="form-select w-full"
+                                data-order-items-url="<?= $escaper->escapeUrl($block->getOrderItemsUrl()) ?>">
+                            <option value=""><?= $escaper->escapeHtml(__('-- None --')) ?></option>
+                            <?php foreach ($orders as $order): ?>
+                                <?php $orderLabel = '#' . $order->getIncrementId() . ' - '
+                                    . $block->formatDate($order->getCreatedAt(), \IntlDateFormatter::MEDIUM); ?>
+                                <option value="<?= (int)$order->getEntityId() ?>">
+                                    <?= $escaper->escapeHtml($orderLabel) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field" id="mage2expert-helpdesk-order-item-field" hidden>
+                    <label class="label" for="mage2expert-helpdesk-order-item">
+                        <span><?= $escaper->escapeHtml(__('Order Item')) ?></span>
+                    </label>
+                    <div class="control">
+                        <select name="order_item_id" id="mage2expert-helpdesk-order-item" class="form-select w-full"
+                                data-whole-order="<?= $escaper->escapeHtmlAttr(__('Whole Order')) ?>">
+                            <option value="0"><?= $escaper->escapeHtml(__('Whole Order')) ?></option>
+                        </select>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <div class="field field-reserved required">
+                <label class="label" for="mage2expert-helpdesk-message">
+                    <span><?= $escaper->escapeHtml(__('Message')) ?></span>
+                </label>
+                <div class="control">
+                    <textarea name="message" id="mage2expert-helpdesk-message" class="form-textarea w-full"
+                              rows="8" required></textarea>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="mage2expert-helpdesk-attachments">
+                    <span><?= $escaper->escapeHtml(__('Attachments')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="file" name="attachment[]" id="mage2expert-helpdesk-attachments"
+                           class="mage2expert-helpdesk-file" multiple>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="actions-toolbar mt-6 flex justify-end">
+            <button type="submit" class="btn btn-primary">
+                <span><?= $escaper->escapeHtml(__('Submit Ticket')) ?></span>
+            </button>
+        </div>
+    </form>
+</div>
+<?php if (count($orders)): ?>
+<script>
+(() => {
+    const orderSelect = document.getElementById('mage2expert-helpdesk-order');
+    const itemField = document.getElementById('mage2expert-helpdesk-order-item-field');
+    const itemSelect = document.getElementById('mage2expert-helpdesk-order-item');
+    if (!orderSelect || !itemField || !itemSelect) {
+        return;
+    }
+    const wholeOrder = () => {
+        const option = document.createElement('option');
+        option.value = '0';
+        option.textContent = itemSelect.dataset.wholeOrder;
+        return option;
+    };
+    orderSelect.addEventListener('change', () => {
+        const orderId = orderSelect.value;
+        if (!orderId) {
+            itemField.hidden = true;
+            itemSelect.replaceChildren(wholeOrder());
+            return;
+        }
+        const url = new URL(orderSelect.dataset.orderItemsUrl, window.location.href);
+        url.searchParams.set('order_id', orderId);
+        fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then((response) => response.json())
+            .then((response) => {
+                itemSelect.replaceChildren(...(response.items || []).map((item) => {
+                    const option = document.createElement('option');
+                    option.value = item.value;
+                    option.textContent = item.label;
+                    return option;
+                }));
+                itemField.hidden = false;
+            })
+            .catch(() => {
+                itemField.hidden = true;
+            });
+    });
+})();
+</script>
+    <?php $hyvaCsp->registerInlineScript() ?>
+<?php endif; ?>

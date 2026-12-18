@@ -1,0 +1,138 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_Helpdesk::customer/ticket/view.phtml (ticket conversation).
+ */
+declare(strict_types=1);
+
+use Mage2Expert\Helpdesk\Api\Data\TicketMessageInterface;
+use Mage2Expert\Helpdesk\Block\Customer\Ticket\View;
+use Magento\Framework\Escaper;
+
+/**
+ * @var View $block
+ * @var Escaper $escaper
+ */
+
+$ticket = $block->getTicket();
+?>
+<?php if (!$ticket): ?>
+    <div class="message error"><span><?= $escaper->escapeHtml(__('Ticket not found.')) ?></span></div>
+<?php else: ?>
+    <?php
+    $isClosed = $ticket->getStatus() === 'closed';
+    $statusActionUrl = $block->getUrl($isClosed ? 'helpdesk/tickets/reopen' : 'helpdesk/tickets/close');
+    ?>
+    <div class="mage2expert-helpdesk-view">
+        <a class="mage2expert-helpdesk-back-link mb-6 inline-block underline"
+           href="<?= $escaper->escapeUrl($block->getUrl('helpdesk/tickets/index')) ?>">
+            <span>&laquo; <?= $escaper->escapeHtml(__('Back to My Tickets')) ?></span>
+        </a>
+
+        <div class="mage2expert-helpdesk-ticket-info mage2expert-helpdesk-priority-border-<?=
+            $escaper->escapeHtmlAttr($ticket->getPriority()) ?>">
+            <div class="mage2expert-helpdesk-ticket-info-top mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="mage2expert-helpdesk-ticket-info-subject text-xl font-semibold">
+                    <?= $escaper->escapeHtml($ticket->getSubject()) ?>
+                </div>
+                <div class="mage2expert-helpdesk-badges flex flex-wrap items-center gap-2">
+                    <span class="mage2expert-helpdesk-status mage2expert-helpdesk-status-<?=
+                        $escaper->escapeHtmlAttr($ticket->getStatus()) ?>">
+                        <?= $escaper->escapeHtml($block->getStatusLabel($ticket->getStatus())) ?>
+                    </span>
+                    <span class="mage2expert-helpdesk-priority mage2expert-helpdesk-priority-<?=
+                        $escaper->escapeHtmlAttr($ticket->getPriority()) ?>">
+                        <?= $escaper->escapeHtml(__('%1 Priority', $block->getPriorityLabel($ticket->getPriority()))) ?>
+                    </span>
+                </div>
+            </div>
+            <div class="mage2expert-helpdesk-ticket-info-details border-t border-gray-200 pt-3 text-sm text-gray-600">
+                <?= $escaper->escapeHtml(__('Last updated: %1', $ticket->getUpdatedAt())) ?>
+            </div>
+        </div>
+
+        <div class="mage2expert-helpdesk-ticket-actions mb-6">
+            <form action="<?= $escaper->escapeUrl($statusActionUrl) ?>" method="post">
+                <?= $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="ticket_id" value="<?= (int)$ticket->getTicketId() ?>">
+                <button type="submit" class="btn">
+                    <span><?= $escaper->escapeHtml($isClosed ? __('Reopen Ticket') : __('Close Ticket')) ?></span>
+                </button>
+            </form>
+        </div>
+
+        <div class="mage2expert-helpdesk-thread mb-6 space-y-3">
+            <?php foreach ($block->getMessages() as $message): ?>
+                <?php $isAgent = $message->getAuthorType() === TicketMessageInterface::AUTHOR_TYPE_ADMIN; ?>
+                <div class="mage2expert-helpdesk-message <?= $isAgent ? 'is-agent' : 'is-customer' ?>">
+                    <div class="mage2expert-helpdesk-message-meta mb-2 flex flex-wrap items-center justify-between
+                                gap-2 text-sm">
+                        <strong>
+                            <?= $isAgent
+                                ? $escaper->escapeHtml($block->getAgentName($message->getAdminUserId()))
+                                : $escaper->escapeHtml(__('You')) ?>
+                        </strong>
+                        <span class="mage2expert-helpdesk-message-date text-gray-600">
+                            <?= $escaper->escapeHtml((string)$message->getCreatedAt()) ?>
+                        </span>
+                    </div>
+                    <div class="mage2expert-helpdesk-message-body whitespace-pre-wrap leading-relaxed"><?=
+                        $escaper->escapeHtml($message->getMessage()) ?></div>
+                    <?php $attachments = $block->getAttachmentsForMessage((int)$message->getMessageId()); ?>
+                    <?php if ($attachments): ?>
+                        <ul class="mage2expert-helpdesk-attachments mt-3 list-disc pl-5 text-sm">
+                            <?php foreach ($attachments as $attachment): ?>
+                                <?php $attachmentUrl = $block->getAttachmentDownloadUrl(
+                                    (int)$attachment->getAttachmentId()
+                                ); ?>
+                                <li>
+                                    <a class="underline" href="<?= $escaper->escapeUrl($attachmentUrl) ?>">
+                                        <?= $escaper->escapeHtml($attachment->getOriginalName()) ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if (!$isClosed): ?>
+            <div class="mage2expert-helpdesk-reply">
+                <form class="card max-w-2xl"
+                      action="<?= $escaper->escapeUrl($block->getUrl('helpdesk/tickets/reply')) ?>"
+                      method="post" enctype="multipart/form-data">
+                    <?= $block->getBlockHtml('formkey') ?>
+                    <input type="hidden" name="ticket_id" value="<?= (int)$ticket->getTicketId() ?>">
+                    <fieldset class="space-y-4">
+                        <legend class="mb-4 text-xl font-semibold"><?= $escaper->escapeHtml(__('Reply')) ?></legend>
+                        <div class="field">
+                            <label class="label" for="mage2expert-helpdesk-reply-message">
+                                <span><?= $escaper->escapeHtml(__('Your Reply')) ?></span>
+                            </label>
+                            <div class="control">
+                                <textarea name="message" id="mage2expert-helpdesk-reply-message"
+                                          class="form-textarea w-full" rows="6" required></textarea>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="mage2expert-helpdesk-reply-attachments">
+                                <span><?= $escaper->escapeHtml(__('Attachments')) ?></span>
+                            </label>
+                            <div class="control">
+                                <input type="file" name="attachment[]" id="mage2expert-helpdesk-reply-attachments"
+                                       class="mage2expert-helpdesk-file" multiple>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="actions-toolbar mt-6 flex justify-end">
+                        <button type="submit" class="btn btn-primary">
+                            <span><?= $escaper->escapeHtml(__('Send Reply')) ?></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>

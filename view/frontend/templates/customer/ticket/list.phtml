@@ -1,0 +1,92 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_Helpdesk::customer/ticket/list.phtml (My Support Tickets).
+ */
+declare(strict_types=1);
+
+use Mage2Expert\Helpdesk\Block\Customer\Ticket\TicketList;
+use Magento\Framework\Escaper;
+
+/**
+ * @var TicketList $block
+ * @var Escaper $escaper
+ */
+
+$tickets = $block->getTickets();
+?>
+<div class="mage2expert-helpdesk-list">
+    <div class="mage2expert-helpdesk-list-header mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h2 class="mage2expert-helpdesk-list-title text-2xl font-semibold">
+            <?= $escaper->escapeHtml(__('My Support Tickets')) ?>
+        </h2>
+        <a class="btn btn-primary" href="<?= $escaper->escapeUrl($block->getUrl('helpdesk/tickets/new')) ?>">
+            <span><?= $escaper->escapeHtml(__('Open a New Ticket')) ?></span>
+        </a>
+    </div>
+    <?php if (!count($tickets)): ?>
+        <div class="message info empty">
+            <span><?= $escaper->escapeHtml(__('You have no support tickets yet.')) ?></span>
+        </div>
+    <?php else: ?>
+        <div class="card overflow-x-auto">
+            <table class="mage2expert-helpdesk-ticket-table w-full text-left" id="mage2expert-helpdesk-ticket-table">
+                <caption class="sr-only"><?= $escaper->escapeHtml(__('My Support Tickets')) ?></caption>
+                <thead class="border-b border-gray-300 text-sm">
+                    <tr>
+                        <th scope="col" class="p-2"><?= $escaper->escapeHtml(__('Ticket #')) ?></th>
+                        <th scope="col" class="p-2"><?= $escaper->escapeHtml(__('Subject')) ?></th>
+                        <th scope="col" class="p-2 text-center"><?= $escaper->escapeHtml(__('Priority')) ?></th>
+                        <th scope="col" class="p-2 text-center"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                        <th scope="col" class="p-2"><?= $escaper->escapeHtml(__('Updated')) ?></th>
+                        <th scope="col" class="p-2"><?= $escaper->escapeHtml(__('Actions')) ?></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    <?php foreach ($tickets as $ticket): ?>
+                        <?php $ticketViewUrl = $block->getUrl(
+                            'helpdesk/tickets/view',
+                            ['ticket_id' => $ticket->getTicketId()]
+                        ); ?>
+                        <tr>
+                            <td class="p-2 font-medium">
+                                <?= $escaper->escapeHtml((string)$ticket->getIncrementId()) ?>
+                            </td>
+                            <td class="p-2">
+                                <a class="underline" href="<?= $escaper->escapeUrl($ticketViewUrl) ?>">
+                                    <?= $escaper->escapeHtml($ticket->getSubject()) ?>
+                                </a>
+                            </td>
+                            <td class="p-2 text-center">
+                                <span class="mage2expert-helpdesk-priority mage2expert-helpdesk-priority-<?=
+                                    $escaper->escapeHtmlAttr($ticket->getPriority()) ?>">
+                                    <?= $escaper->escapeHtml($block->getPriorityLabel($ticket->getPriority())) ?>
+                                </span>
+                            </td>
+                            <td class="p-2 text-center">
+                                <span class="mage2expert-helpdesk-status mage2expert-helpdesk-status-<?=
+                                    $escaper->escapeHtmlAttr($ticket->getStatus()) ?>">
+                                    <?= $escaper->escapeHtml($block->getStatusLabel($ticket->getStatus())) ?>
+                                </span>
+                            </td>
+                            <td class="p-2 text-sm">
+                                <?= $escaper->escapeHtml((string)$ticket->getUpdatedAt()) ?>
+                            </td>
+                            <td class="p-2">
+                                <a class="btn px-3 py-1 text-sm" href="<?= $escaper->escapeUrl($ticketViewUrl) ?>">
+                                    <span><?= $escaper->escapeHtml(__('View')) ?></span>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php if ($block->getPagerHtml()): ?>
+            <div class="mage2expert-helpdesk-toolbar toolbar bottom mt-6">
+                <?= /* @noEscape */ $block->getPagerHtml() ?>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>
